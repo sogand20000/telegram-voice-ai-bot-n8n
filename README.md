@@ -1,6 +1,7 @@
 # 🤖 Telegram Bi-Directional Voice Bot (n8n + Gemini)
 
 ## 🌟 Project Overview
+<img width="1690" height="522" alt="image" src="https://github.com/user-attachments/assets/d6595fc3-2c99-4aa1-9f79-617f103ff394" />
 
 This repository contains an **n8n workflow** designed to power a Telegram bot capable of true **bidirectional voice interaction**.
 
