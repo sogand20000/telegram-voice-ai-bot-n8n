@@ -1,0 +1,559 @@
+{
+  "name": "bot_text_audio_Ai_answer",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -64
+      ],
+      "id": "5aca0cea-e7e4-409d-8b02-a42c0313880a",
+      "name": "Telegram Trigger",
+      "webhookId": "3002d9fe-4b7b-4284-a4e4-99774d0fb40e",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "Give me a second",
+        "additionalFields": {
+          "appendAttribution": false,
+          "reply_to_message_id": "={{ $json.message.message_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        -64
+      ],
+      "id": "73587c87-cd88-4521-9767-21e9c7e49264",
+      "name": "Send a text message",
+      "webhookId": "1692d44a-4178-4a18-83c1-472467e6fa9b",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.reply_to_message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "d1b9f130-74fc-488c-b3d6-b830895cadaf"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "17a1618e-c27a-41dc-ac8d-612b2133d4ad",
+                    "leftValue": "={{ $json.result.reply_to_message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        96,
+        -64
+      ],
+      "id": "ea2cc100-caeb-4808-90a6-b789632dbf5b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        96
+      ],
+      "id": "a7d3434b-9b97-43b4-aff9-2046371a7459",
+      "name": "Get a file",
+      "webhookId": "bf6487a1-7e30-4088-ad05-d04db1c26ba7",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.content.parts[0].text }} ||{{ $json.result.reply_to_message.text }}",
+        "options": {
+          "systemMessage": "You're a helpful assistant.\nHere are your abilities\n**you answer general questions and respond with answers from the attach AI model\nThe answers are shorter because it's going to be turned into a voice."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        544,
+        -80
+      ],
+      "id": "af58402f-40d9-461a-ad1c-47003b05a955",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        128
+      ],
+      "id": "6607bcc7-abf1-444a-a3b1-75698273527b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    },
+                    "id": "ece47cb4-24c8-4f5f-8468-f94385fe4a4a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text Reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "62e3f41b-e5d4-4db0-ac59-1955c00c5a71",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio Reply"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        896,
+        -80
+      ],
+      "id": "dd394140-cce3-4289-a682-2d5c22e5c5b0",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": ""
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\":[\n    {\n      \"parts\":[{ \"text\":\"{{ $json.output }}\" }]\n    }\n  ],\n  \"generationConfig\":{\n    \"responseModalities\":[\"AUDIO\"],\n    \"speechConfig\":{\n      \"voiceConfig\":{\n        \"prebuiltVoiceConfig\":{\n          \"voiceName\":\"Zephyr\"\n        }\n      }\n    }\n  },\n  \"model\":\"gemini-2.5-flash-preview-tts\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1136,
+        64
+      ],
+      "id": "c32df23e-6450-4326-87b9-98c85b0552a2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function node\n// Input: item.json should be the HTTP Request response, e.g.\n// { candidates:[ { content:{ parts:[ { inlineData:{ mimeType:\"audio/L16;codec=pcm;rate=24000\", data:\"<base64>\" } } ] } } ] }\n\nreturn items.map(item => {\n  // 1) pull out the inlineData\n  const inline = item.json\n    ?.candidates?.[0]\n    ?.content?.parts?.[0]\n    ?.inlineData;\n\n  if (!inline || !inline.data) {\n    // no audio here? just return unchanged\n    return item;\n  }\n\n  // 2) decode base64 → Buffer\n  const pcmBuffer = Buffer.from(inline.data, 'base64');\n\n  // 3) WAV params\n  const numChannels   = 1;        // mono\n  const sampleRate    = 24000;    // 24 kHz\n  const bitsPerSample = 16;       // 16‐bit PCM\n  const byteRate      = sampleRate * numChannels * bitsPerSample / 8;\n  const blockAlign    = numChannels * bitsPerSample / 8;\n\n  // 4) build 44-byte WAV header\n  const header = Buffer.alloc(44);\n  header.write('RIFF',  0);                             // ChunkID\n  header.writeUInt32LE(36 + pcmBuffer.length, 4);       // ChunkSize\n  header.write('WAVE',  8);                             // Format\n  header.write('fmt ', 12);                             // Subchunk1ID\n  header.writeUInt32LE(16, 16);                         // Subchunk1Size (PCM)\n  header.writeUInt16LE(1, 20);                          // AudioFormat (1 = PCM)\n  header.writeUInt16LE(numChannels, 22);                // NumChannels\n  header.writeUInt32LE(sampleRate, 24);                 // SampleRate\n  header.writeUInt32LE(byteRate, 28);                   // ByteRate\n  header.writeUInt16LE(blockAlign, 32);                 // BlockAlign\n  header.writeUInt16LE(bitsPerSample, 34);              // BitsPerSample\n  header.write('data', 36);                             // Subchunk2ID\n  header.writeUInt32LE(pcmBuffer.length, 40);           // Subchunk2Size\n\n  // 5) concat header + pcm\n  const wavBuffer = Buffer.concat([header, pcmBuffer]);\n\n  // 6) expose as n8n binary\n  item.binary = {\n    data: {\n      data:     wavBuffer.toString('base64'),\n      mimeType: 'audio/wav',\n      fileName: 'speech.wav',\n    }\n  };\n\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        64
+      ],
+      "id": "c68dd02a-5dbd-423f-b22d-6fcd711ebe41",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1488,
+        64
+      ],
+      "id": "b67bdb3a-8da5-40c8-a895-04e35f5323fb",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {
+          "mimeType": "audio/ogg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1648,
+        64
+      ],
+      "id": "8a7d986d-e9cb-4990-b917-f83f66234593",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Send a text message').item.json.result.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1824,
+        64
+      ],
+      "id": "0f5c5e69-8a16-422f-b682-5dc835fa0384",
+      "name": "Send an audio file",
+      "webhookId": "99c89252-04d4-4aae-a0cd-4dbf1805befd",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -272
+      ],
+      "id": "7e4f08ec-7dfe-403d-a527-d9376644d2e3",
+      "name": "Send a text message1",
+      "webhookId": "92267ea9-e8c1-482e-aa26-366d921cf116",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        384,
+        96
+      ],
+      "id": "61177450-51ec-4df7-be0c-528d18af635d",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": ""
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c3b5296f-9504-4be3-bec2-45ce0f05188d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d1a0357e0b4b3432877a9452b4fefa971e2b3dec8e0a421499ebaddd80370f13"
+  },
+  "id": "XSioHOFsarwhy8Nb",
+  "tags": []
+}
